@@ -9,17 +9,29 @@ from  django.shortcuts import *
 from django.http import HttpResponse
 from django.contrib.auth.forms import UserCreationForm
 from django.views.generic import CreateView
+from django.core.paginator import Paginator
 # Create your views here.
 
 # Создаем тут функцию которая базу данных и вынимает из нее все
 @login_required
 def main(request):
-    data_center = Tusks.objects.filter( owner = request.user)
-    #  тут создаем словарь потому что  метод render принимает  ключ значение поэтому зарание запехнули его  в словарь
-    data = {
-        "tusks":data_center
-        }
-    return  render(request,"Tusk/main.html", data)
+    # Твой поиск и фильтрация (оставляем как было)
+    tusks_list = Tusks.objects.filter(owner=request.user).order_by('-id')
+    query = request.GET.get('q')
+    if query:
+        tusks_list = tusks_list.filter(title__icontains=query)
+
+    # 2. Настраиваем пагинацию
+    paginator = Paginator(tusks_list, 6)  # 6 — это количество задач на одной странице
+
+    # 3. Получаем номер страницы из адреса (если нет, то 1)
+    page_number = request.GET.get('page')
+
+    # 4. Получаем задачи именно для этой страницы
+    page_obj = paginator.get_page(page_number)
+
+    # 5. Передаем в шаблон page_obj вместо tusks
+    return render(request, 'Tusk/main.html', {'page_obj': page_obj})
 
 # добавляем  дикаратор что бы  не выводило ошибку при не зареганом пользователю
 @login_required

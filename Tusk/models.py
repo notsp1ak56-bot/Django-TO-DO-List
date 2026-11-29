@@ -11,10 +11,10 @@ class State(models.Model):
         return f"{self.importance}"
 
 class Tusks(models.Model):
-    title = models.CharField(max_length= 100 , default= "Неуказанно ")
-    target = models.CharField(max_length= 500 , default= "Неуказанно")
+    title = models.CharField(max_length= 100 )
+    target = models.CharField(max_length= 500 )
     is_completed = models.BooleanField(default= False)
-    importance = models.ForeignKey(State , on_delete= models.CASCADE , null=True, blank= True)
+    importance = models.ForeignKey(State , on_delete= models.CASCADE , default= 3)
     owner = models.ForeignKey(User , on_delete= models.CASCADE , null=True, blank=True)
 
     def __str__(self):

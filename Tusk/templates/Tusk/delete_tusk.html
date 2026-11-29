@@ -8,6 +8,6 @@
     {% csrf_token %}
     {{ form.as_p }}
     <button type="submit">удалить</button>
-    <button> <a href="{% url 'main' %}">вернуться</a> </button>
+    <button> <a href="{% url 'main' %}" class="nav-link">вернуться</a> </button>
   </form>
 {% endblock %}

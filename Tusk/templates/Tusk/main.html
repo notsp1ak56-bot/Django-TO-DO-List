@@ -1,29 +1,89 @@
-{% extends  "Tusk/base.html"%}
+{% extends "Tusk/base.html" %}
 
-{% block title %} Главная {% endblock %}
+{% block title %}Главная{% endblock %}
 
 {% block content %}
-    <ul>
-        <div class="row">
-         <p><a href="{% url 'add' %}" class="btn btn-success">Добавить задачу</a> </p>
-        {% for tusk in tusks %}
-            <div class="col-md-4 md-3">
 
-            <li> <b>{{tusk.title}}</b>  - {{tusk.target}}: {{tusk.importance}} </li>
-        {% if tusk.is_completed %}
-            <span style="color:green;"><b>Решенно</b></span>
-        {% else %}
-            <span style="color:red;"><b>Не решенно</b> </span>
-        {% endif %}
-        <p><a href="{% url 'complete' tusk.id %}">Решить</a></p>
-        <p><a href="{% url 'edit' tusk.id %}" class="btn btn-warning"> Редактировать</a> </p>
-        <p><a href="{% url 'delete' tusk.id %}" class="btn btn-danger">Удалить</a> </p>
-        </div>
+    <!-- Верхняя панель с кнопкой добавления и поиском -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{% url 'add' %}" class="btn btn-success">+ Добавить задачу</a>
+
+        <form method="GET" action="{% url 'main' %}" class="d-flex" style="width: 300px;">
+            <input type="text" name="q" class="form-control me-2" placeholder="Поиск..." value="{{ request.GET.q }}">
+            <button type="submit" class="btn btn-outline-primary">Найти</button>
+        </form>
+    </div>
+
+    <!-- Сетка с карточками -->
+    <div class="row">
+        {% for tusk in page_obj %}
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ tusk.title }}</h5>
+                        <p class="card-text">{{ tusk.target }} (<b>{{ tusk.importance }}</b>)</p>
+
+                        {% if tusk.is_completed %}
+                            <span class="badge bg-success">Решено</span>
+                        {% else %}
+                            <span class="badge bg-danger">Не решено</span>
+                        {% endif %}
+
+                        <hr>
+                        <a href="{% url 'complete' tusk.id %}" class="btn btn-sm btn-outline-success">Решить</a>
+                        <a href="{% url 'edit' tusk.id %}" class="btn btn-sm btn-warning">Редактировать</a>
+                        <a href="{% url 'delete' tusk.id %}" class="btn btn-sm btn-danger">Удалить</a>
+                    </div>
+                </div>
+            </div>
+
+
+
+        {% empty %}
+            <div class="col-12">
+                <div class="alert alert-warning">
+                    {% if request.GET.q %}
+                        По запросу "{{ request.GET.q }}" ничего не найдено.
+                    {% else %}
+                        У вас пока нет задач. <a href="{% url 'add' %}">Создайте первую!</a>
+                    {% endif %}
+                </div>
             </div>
         {% endfor %}
+    </div>
+
+<nav aria-label="Page nabigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Назад</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Назад</span>
+            </li>
+        {% endif %}
+
+        <!-- Номер текущей страницы -->
+        <li class="page-item active">
+            <span class="page-link">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
+            </span>
+        </li>
+
+        <!-- Кнопка "Вперед" -->
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">Вперед</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Вперед</span>
+            </li>
+        {% endif %}
 
     </ul>
-
-
+</nav>
 
 {% endblock %}
